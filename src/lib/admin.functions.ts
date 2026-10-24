@@ -30,10 +30,10 @@ export const adminLogin = createServerFn({ method: "POST" })
       "محاولات كثيرة، انتظر 15 دقيقة ثم حاول من جديد",
     );
     if (!verifyAdminPassword(data.password)) {
-      throw new Error("كلمة المرور غير صحيحة");
+      return { ok: false as const, error: "كلمة المرور غير صحيحة" };
     }
     const token = signToken({ exp: Date.now() + SESSION_TTL_MS });
-    return { token };
+    return { ok: true as const, token };
   });
 
 /* ============ Orders (public create, admin list/update) ============ */
