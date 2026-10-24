@@ -244,6 +244,54 @@ export type Database = {
         }
         Relationships: []
       }
+      coupons: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          kind: string
+          max_discount: number | null
+          max_uses: number | null
+          min_order: number
+          note: string | null
+          starts_at: string | null
+          used_count: number
+          value: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          kind: string
+          max_discount?: number | null
+          max_uses?: number | null
+          min_order?: number
+          note?: string | null
+          starts_at?: string | null
+          used_count?: number
+          value: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          max_discount?: number | null
+          max_uses?: number | null
+          min_order?: number
+          note?: string | null
+          starts_at?: string | null
+          used_count?: number
+          value?: number
+        }
+        Relationships: []
+      }
       customer_reviews: {
         Row: {
           city: string | null
@@ -444,6 +492,84 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          address: string | null
+          created_at: string
+          customer_name: string
+          discount: number
+          id: string
+          invoice_number: string
+          issued_at: string
+          items: Json
+          notes: string | null
+          order_id: string | null
+          paid_at: string | null
+          payment_method: string | null
+          phone: string
+          quote_id: string | null
+          status: string
+          subtotal: number
+          total: number
+          vehicle: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          customer_name: string
+          discount?: number
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          items?: Json
+          notes?: string | null
+          order_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          phone: string
+          quote_id?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          vehicle?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          customer_name?: string
+          discount?: number
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          items?: Json
+          notes?: string | null
+          order_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          phone?: string
+          quote_id?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          vehicle?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string
@@ -474,17 +600,62 @@ export type Database = {
         }
         Relationships: []
       }
+      order_status_history: {
+        Row: {
+          changed_by: string
+          created_at: string
+          from_status: string | null
+          id: string
+          note: string | null
+          order_id: string
+          source: string
+          to_status: string
+        }
+        Insert: {
+          changed_by?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          note?: string | null
+          order_id: string
+          source?: string
+          to_status: string
+        }
+        Update: {
+          changed_by?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string
+          source?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           address: string | null
+          coupon_code: string | null
           created_at: string
           customer_name: string
+          discount: number
           id: string
+          idempotency_key: string | null
           items: Json
           notes: string | null
           payment_ref: string | null
           phone: string
           status: string
+          stock_state: string
           subtotal: number
           total: number
           wallet_id: string | null
@@ -492,14 +663,18 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name: string
+          discount?: number
           id?: string
+          idempotency_key?: string | null
           items?: Json
           notes?: string | null
           payment_ref?: string | null
           phone: string
           status?: string
+          stock_state?: string
           subtotal?: number
           total?: number
           wallet_id?: string | null
@@ -507,14 +682,18 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name?: string
+          discount?: number
           id?: string
+          idempotency_key?: string | null
           items?: Json
           notes?: string | null
           payment_ref?: string | null
           phone?: string
           status?: string
+          stock_state?: string
           subtotal?: number
           total?: number
           wallet_id?: string | null
@@ -610,6 +789,7 @@ export type Database = {
           old_price: number | null
           price: number
           rating: number
+          stock_qty: number | null
           video_url: string | null
         }
         Insert: {
@@ -625,6 +805,7 @@ export type Database = {
           old_price?: number | null
           price?: number
           rating?: number
+          stock_qty?: number | null
           video_url?: string | null
         }
         Update: {
@@ -640,6 +821,7 @@ export type Database = {
           old_price?: number | null
           price?: number
           rating?: number
+          stock_qty?: number | null
           video_url?: string | null
         }
         Relationships: [
@@ -724,6 +906,86 @@ export type Database = {
           subscriber_type?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      quotes: {
+        Row: {
+          created_at: string
+          customer_name: string
+          discount: number
+          id: string
+          items: Json
+          notes: string | null
+          order_id: string | null
+          phone: string
+          quote_number: string
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+          valid_until: string | null
+          vehicle: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_name: string
+          discount?: number
+          id?: string
+          items?: Json
+          notes?: string | null
+          order_id?: string | null
+          phone: string
+          quote_number?: string
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          vehicle?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string
+          discount?: number
+          id?: string
+          items?: Json
+          notes?: string | null
+          order_id?: string | null
+          phone?: string
+          quote_number?: string
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          vehicle?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -1226,6 +1488,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_coupon: {
+        Args: { p_code: string; p_commit?: boolean; p_subtotal: number }
+        Returns: Json
+      }
+      check_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
+      }
       compute_expiry_date: {
         Args: { _activation: string; _months: number }
         Returns: string
@@ -1242,6 +1512,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      release_coupon: { Args: { p_code: string }; Returns: undefined }
+      release_order_stock: { Args: { p_items: Json }; Returns: undefined }
+      reserve_order_stock: { Args: { p_items: Json }; Returns: undefined }
       verify_warranty_public: {
         Args: { _num: string }
         Returns: {

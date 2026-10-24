@@ -90,8 +90,12 @@ function AdminPage() {
     setError("");
 
     try {
-      const { token } = await login({ data: { password } });
-      sessionStorage.setItem(TOKEN_KEY, token);
+      const result = await login({ data: { password } });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      sessionStorage.setItem(TOKEN_KEY, result.token);
       setAuthed(true);
       setPassword("");
     } catch (err) {

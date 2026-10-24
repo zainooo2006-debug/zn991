@@ -32,7 +32,9 @@ import { Route as AdminWebsiteBuilderRouteImport } from './routes/admin_.website
 import { Route as ApiTrackClickRouteImport } from './routes/api/track-click'
 import { Route as CentersIndexRouteImport } from './routes/centers.index'
 import { Route as CentersIdRouteImport } from './routes/centers.$id'
+import { Route as InvoiceIdRouteImport } from './routes/invoice.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as QuoteIdRouteImport } from './routes/quote.$id'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as WarrantyIndexRouteImport } from './routes/warranty.index'
 import { Route as WarrantyActivateRouteImport } from './routes/warranty.activate'
@@ -164,9 +166,19 @@ const CentersIdRoute = CentersIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => CentersRoute,
 } as any)
+const InvoiceIdRoute = InvoiceIdRouteImport.update({
+  id: '/invoice/$id',
+  path: '/invoice/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuoteIdRoute = QuoteIdRouteImport.update({
+  id: '/quote/$id',
+  path: '/quote/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
@@ -259,7 +271,9 @@ export interface FileRoutesByFullPath {
   '/admin/website-builder': typeof AdminWebsiteBuilderRoute
   '/api/track-click': typeof ApiTrackClickRoute
   '/centers/$id': typeof CentersIdRoute
+  '/invoice/$id': typeof InvoiceIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/quote/$id': typeof QuoteIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/warranty/activate': typeof WarrantyActivateRoute
   '/warranty/admin': typeof WarrantyAdminRoute
@@ -296,7 +310,9 @@ export interface FileRoutesByTo {
   '/admin/website-builder': typeof AdminWebsiteBuilderRoute
   '/api/track-click': typeof ApiTrackClickRoute
   '/centers/$id': typeof CentersIdRoute
+  '/invoice/$id': typeof InvoiceIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/quote/$id': typeof QuoteIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/warranty/activate': typeof WarrantyActivateRoute
   '/warranty/admin': typeof WarrantyAdminRoute
@@ -336,7 +352,9 @@ export interface FileRoutesById {
   '/admin_/website-builder': typeof AdminWebsiteBuilderRoute
   '/api/track-click': typeof ApiTrackClickRoute
   '/centers/$id': typeof CentersIdRoute
+  '/invoice/$id': typeof InvoiceIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/quote/$id': typeof QuoteIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/warranty/activate': typeof WarrantyActivateRoute
   '/warranty/admin': typeof WarrantyAdminRoute
@@ -377,7 +395,9 @@ export interface FileRouteTypes {
     | '/admin/website-builder'
     | '/api/track-click'
     | '/centers/$id'
+    | '/invoice/$id'
     | '/product/$id'
+    | '/quote/$id'
     | '/services/$slug'
     | '/warranty/activate'
     | '/warranty/admin'
@@ -414,7 +434,9 @@ export interface FileRouteTypes {
     | '/admin/website-builder'
     | '/api/track-click'
     | '/centers/$id'
+    | '/invoice/$id'
     | '/product/$id'
+    | '/quote/$id'
     | '/services/$slug'
     | '/warranty/activate'
     | '/warranty/admin'
@@ -453,7 +475,9 @@ export interface FileRouteTypes {
     | '/admin_/website-builder'
     | '/api/track-click'
     | '/centers/$id'
+    | '/invoice/$id'
     | '/product/$id'
+    | '/quote/$id'
     | '/services/$slug'
     | '/warranty/activate'
     | '/warranty/admin'
@@ -492,7 +516,9 @@ export interface RootRouteChildren {
   AdminAiTrainingRoute: typeof AdminAiTrainingRoute
   AdminWebsiteBuilderRoute: typeof AdminWebsiteBuilderRoute
   ApiTrackClickRoute: typeof ApiTrackClickRoute
+  InvoiceIdRoute: typeof InvoiceIdRoute
   ProductIdRoute: typeof ProductIdRoute
+  QuoteIdRoute: typeof QuoteIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicImgSplatRoute: typeof ApiPublicImgSplatRoute
@@ -661,11 +687,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CentersIdRouteImport
       parentRoute: typeof CentersRoute
     }
+    '/invoice/$id': {
+      id: '/invoice/$id'
+      path: '/invoice/$id'
+      fullPath: '/invoice/$id'
+      preLoaderRoute: typeof InvoiceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
       fullPath: '/product/$id'
       preLoaderRoute: typeof ProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quote/$id': {
+      id: '/quote/$id'
+      path: '/quote/$id'
+      fullPath: '/quote/$id'
+      preLoaderRoute: typeof QuoteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/$slug': {
@@ -838,7 +878,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAiTrainingRoute: AdminAiTrainingRoute,
   AdminWebsiteBuilderRoute: AdminWebsiteBuilderRoute,
   ApiTrackClickRoute: ApiTrackClickRoute,
+  InvoiceIdRoute: InvoiceIdRoute,
   ProductIdRoute: ProductIdRoute,
+  QuoteIdRoute: QuoteIdRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicImgSplatRoute: ApiPublicImgSplatRoute,
