@@ -92,17 +92,65 @@ export function quoteToDoc(q: QuoteRow): DocData {
 }
 
 const C = {
-  ink: "#0f172a",
-  soft: "#64748b",
-  line: "#e2e8f0",
-  surface: "#f8fafc",
-  gold: "#b45309",
+  ink: "#111827",
+  soft: "#4b5563",
+  line: "#d1d5db",
+  navy: "#0f1b33",
+  gold: "#c9a227",
+  goldText: "#8a6a10",
+  cream: "#faf3dc",
+  creamLine: "#eadfb8",
 };
+
+const SHOP_NAME = "مؤسسة زين أصل الحماية";
+const SHOP_SUB = "للعناية وزينة السيارات — صنعاء، اليمن · 780687704";
 
 export const BillingDocument = forwardRef<HTMLDivElement, { data: DocData }>(
   function BillingDocument({ data }, ref) {
     const branding = useSiteContentValue("branding");
     const isInvoice = data.kind === "invoice";
+
+    const logo = (
+      <img
+        src={branding.logoUrl || logoAsset.url}
+        alt={SHOP_NAME}
+        style={{
+          height: 62,
+          width: "auto",
+          maxWidth: 190,
+          objectFit: "contain",
+          background: "#ffffff",
+          borderRadius: 8,
+          padding: 4,
+        }}
+      />
+    );
+
+    const status = (
+      <span
+        style={{
+          display: "inline-block",
+          padding: "2px 14px",
+          borderRadius: 999,
+          fontWeight: 800,
+          fontSize: 13,
+          color: data.statusColor,
+          background: data.statusBg,
+        }}
+      >
+        {data.statusLabel}
+      </span>
+    );
+
+    const number = (
+      <div style={{ fontSize: 14, marginTop: 4 }}>
+        <span dir="ltr" style={{ fontWeight: 800, display: "inline-block" }}>
+          {data.number}
+        </span>
+        {" · "}
+        {fmtDate(data.date)}
+      </div>
+    );
 
     return (
       <div
@@ -111,125 +159,131 @@ export const BillingDocument = forwardRef<HTMLDivElement, { data: DocData }>(
         style={{
           background: "#ffffff",
           color: C.ink,
-          border: "4px solid #f59e0b",
-          borderRadius: 16,
-          overflow: "hidden",
+          border: `1px solid ${C.line}`,
+          borderRight: isInvoice ? `1px solid ${C.line}` : `14px solid ${C.gold}`,
           maxWidth: 800,
           margin: "0 auto",
+          display: "flex",
+          flexDirection: "column",
+          boxSizing: "border-box",
+          fontSize: 14,
         }}
       >
         {/* Header */}
-        <div
-          style={{
-            background: "linear-gradient(to left, #f59e0b, #eab308)",
-            color: "#ffffff",
-            padding: 24,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <img
-              src={branding.logoUrl || logoAsset.url}
-              alt="زين"
-              style={{
-                height: 64,
-                width: "auto",
-                background: "#ffffff",
-                borderRadius: 8,
-                padding: 4,
-              }}
-            />
-            <div>
-              <div style={{ fontSize: 24, fontWeight: 900 }}>زين</div>
-              <div style={{ fontSize: 14, opacity: 0.95 }}>
-                {isInvoice ? "فاتورة" : "عرض سعر"}
-              </div>
-            </div>
-          </div>
-          <div style={{ textAlign: "left" }}>
-            <div style={{ fontSize: 12, opacity: 0.95 }}>
-              {isInvoice ? "رقم الفاتورة" : "رقم العرض"}
-            </div>
-            <div style={{ fontFamily: "monospace", fontWeight: 700, fontSize: 20 }}>
-              {data.number}
-            </div>
-            <div style={{ fontSize: 12, opacity: 0.95, marginTop: 4 }}>{fmtDate(data.date)}</div>
-          </div>
-        </div>
-
-        {/* Customer + details */}
-        <div style={{ padding: 24 }}>
+        {isInvoice ? (
           <div
             style={{
+              background: C.navy,
+              color: "#ffffff",
+              borderBottom: `6px solid ${C.gold}`,
+              padding: "26px 28px",
               display: "flex",
               flexWrap: "wrap",
-              gap: 24,
+              alignItems: "center",
               justifyContent: "space-between",
-              fontSize: 14,
+              gap: 16,
             }}
           >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+              {logo}
+              <div>
+                <div style={{ fontSize: 19, fontWeight: 900 }}>{SHOP_NAME}</div>
+                <div style={{ fontSize: 12, color: "#d6dbe6" }}>{SHOP_SUB}</div>
+              </div>
+            </div>
+            <div style={{ textAlign: "left" }}>
+              <div style={{ fontSize: 34, fontWeight: 900, color: "#e6c55a" }}>فاتورة</div>
+              {number}
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              padding: "28px 28px 0",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: 16,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 36, fontWeight: 900 }}>عرض سعر</div>
+              <div style={{ color: C.soft }}>{number}</div>
+            </div>
+            <div style={{ textAlign: "left" }}>
+              {logo}
+              <div style={{ fontSize: 17, fontWeight: 900 }}>{SHOP_NAME}</div>
+              <div style={{ fontSize: 12, color: C.soft }}>{SHOP_SUB}</div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ padding: "24px 28px", display: "flex", flexDirection: "column", flex: 1 }}>
+          {!isInvoice && data.valid_until ? (
+            <div
+              style={{
+                background: C.cream,
+                borderRadius: 10,
+                padding: "12px 16px",
+                marginBottom: 20,
+                fontWeight: 800,
+              }}
+            >
+              هذا العرض ساري حتى: {fmtDate(data.valid_until)}
+            </div>
+          ) : null}
+
+          {/* Customer + status */}
+          <div
+            style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between" }}
+          >
             <div style={{ minWidth: 200, flex: 1 }}>
-              <div style={{ color: C.soft, fontSize: 12, marginBottom: 4 }}>بيانات العميل</div>
-              <div style={{ fontWeight: 800, fontSize: 16 }}>{data.customer_name}</div>
-              <div dir="ltr" style={{ textAlign: "right", marginTop: 2 }}>
+              <div style={{ color: C.soft, fontSize: 12 }}>
+                {isInvoice ? "فاتورة إلى" : "مقدّم إلى"}
+              </div>
+              <div style={{ fontWeight: 900, fontSize: 18 }}>{data.customer_name}</div>
+              <div dir="ltr" style={{ textAlign: "right" }}>
                 {data.phone}
               </div>
-              {data.address ? <div style={{ marginTop: 2 }}>📍 {data.address}</div> : null}
-              {data.vehicle ? <div style={{ marginTop: 2 }}>🚗 {data.vehicle}</div> : null}
+              {data.address ? <div>{data.address}</div> : null}
+              {data.vehicle ? <div>{data.vehicle}</div> : null}
             </div>
-            <div style={{ minWidth: 200, flex: 1 }}>
-              <div style={{ color: C.soft, fontSize: 12, marginBottom: 4 }}>التفاصيل</div>
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "2px 12px",
-                  borderRadius: 999,
-                  fontWeight: 700,
-                  fontSize: 13,
-                  color: data.statusColor,
-                  background: data.statusBg,
-                }}
-              >
-                {data.statusLabel}
-              </span>
+            <div style={{ textAlign: "left" }}>
+              <div style={{ color: C.soft, fontSize: 12, marginBottom: 4 }}>الحالة</div>
+              {status}
               {isInvoice && data.payment_method ? (
-                <div style={{ marginTop: 6 }}>طريقة الدفع: {data.payment_method}</div>
-              ) : null}
-              {!isInvoice && data.valid_until ? (
-                <div style={{ marginTop: 6 }}>ساري حتى: {fmtDate(data.valid_until)}</div>
+                <div style={{ marginTop: 8 }}>طريقة الدفع: {data.payment_method}</div>
               ) : null}
             </div>
           </div>
 
           {/* Items */}
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              marginTop: 20,
-              fontSize: 14,
-            }}
-          >
+          <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 22 }}>
             <thead>
-              <tr style={{ background: C.surface, color: C.soft, fontSize: 12 }}>
-                <th style={th("center", 36)}>#</th>
+              <tr
+                style={{
+                  background: isInvoice ? C.navy : C.cream,
+                  color: isInvoice ? "#ffffff" : C.ink,
+                  borderBottom: `3px solid ${C.gold}`,
+                  fontSize: 13,
+                }}
+              >
+                <th style={th("center", 32)}>#</th>
                 <th style={th("right")}>البند</th>
-                <th style={th("center", 60)}>الكمية</th>
-                <th style={th("center", 110)}>السعر</th>
-                <th style={th("center", 120)}>الإجمالي</th>
+                <th style={th("center", 56)}>الكمية</th>
+                <th style={th("center")}>السعر</th>
+                <th style={th("center")}>الإجمالي</th>
               </tr>
             </thead>
             <tbody>
               {data.items.map((it, i) => (
-                <tr key={i}>
-                  <td style={td("center")}>{i + 1}</td>
-                  <td style={td("right")}>{it.name}</td>
-                  <td style={td("center")}>{it.qty}</td>
-                  <td style={td("center")}>{fmtMoney(it.price)}</td>
-                  <td style={{ ...td("center"), fontWeight: 700 }}>
+                <tr key={i} style={{ breakInside: "avoid" }}>
+                  <td style={td("center", isInvoice)}>{i + 1}</td>
+                  <td style={td("right", isInvoice)}>{it.name}</td>
+                  <td style={td("center", isInvoice)}>{it.qty}</td>
+                  <td style={{ ...td("center", isInvoice), whiteSpace: "nowrap" }}>{fmtMoney(it.price)}</td>
+                  <td style={{ ...td("center", isInvoice), fontWeight: 800, whiteSpace: "nowrap" }}>
                     {fmtMoney(it.price * it.qty)}
                   </td>
                 </tr>
@@ -237,33 +291,36 @@ export const BillingDocument = forwardRef<HTMLDivElement, { data: DocData }>(
             </tbody>
           </table>
 
-          {/* Totals + QR */}
+          {/* QR + totals */}
           <div
             style={{
               display: "flex",
               flexWrap: "wrap",
               gap: 24,
               justifyContent: "space-between",
-              alignItems: "flex-end",
-              marginTop: 20,
+              alignItems: "flex-start",
+              marginTop: 24,
+              breakInside: "avoid",
             }}
           >
             <div style={{ textAlign: "center" }}>
               <div
+                data-qr="1"
                 style={{
                   display: "inline-block",
                   padding: 8,
                   background: "#ffffff",
                   border: `1px solid ${C.line}`,
-                  borderRadius: 8,
                 }}
               >
-                <QrImage value={data.url} size={96} />
+                <QrImage value={data.url} size={120} />
               </div>
-              <div style={{ fontSize: 11, color: C.soft, marginTop: 4 }}>امسح لعرض المستند</div>
+              <div style={{ fontSize: 12, color: C.soft, marginTop: 4 }}>
+                {isInvoice ? "امسح لعرض الفاتورة" : "امسح لعرض عرض السعر"}
+              </div>
             </div>
 
-            <div style={{ minWidth: 240, fontSize: 14 }}>
+            <div style={{ minWidth: 260 }}>
               <Row label="المجموع" value={fmtMoney(data.subtotal)} />
               {data.discount > 0 ? (
                 <Row label="الخصم" value={`- ${fmtMoney(data.discount)}`} />
@@ -274,14 +331,14 @@ export const BillingDocument = forwardRef<HTMLDivElement, { data: DocData }>(
                   justifyContent: "space-between",
                   gap: 16,
                   marginTop: 8,
-                  paddingTop: 8,
-                  borderTop: `2px solid #f59e0b`,
+                  padding: "10px 12px",
                   fontWeight: 900,
-                  fontSize: 18,
-                  color: C.gold,
+                  fontSize: 19,
+                  background: isInvoice ? C.navy : C.cream,
+                  color: isInvoice ? "#ffffff" : C.goldText,
                 }}
               >
-                <span>الإجمالي</span>
+                <span>{isInvoice ? "الإجمالي" : "إجمالي العرض"}</span>
                 <span>{fmtMoney(data.total)}</span>
               </div>
             </div>
@@ -292,32 +349,39 @@ export const BillingDocument = forwardRef<HTMLDivElement, { data: DocData }>(
               style={{
                 marginTop: 20,
                 padding: 12,
-                background: C.surface,
-                borderRadius: 8,
+                border: `1px solid ${C.line}`,
                 fontSize: 13,
                 whiteSpace: "pre-wrap",
               }}
             >
-              <div style={{ color: C.soft, fontSize: 12, marginBottom: 2 }}>ملاحظات</div>
+              <div style={{ color: C.soft, fontSize: 12 }}>ملاحظات</div>
               {data.notes}
             </div>
           ) : null}
-        </div>
 
-        <div
-          style={{
-            background: C.surface,
-            padding: 16,
-            textAlign: "center",
-            fontSize: 12,
-            color: "#475569",
-            borderTop: `1px solid ${C.line}`,
-          }}
-        >
-          {isInvoice
-            ? "شكراً لثقتكم بنا."
-            : "هذا العرض غير ملزم قبل تأكيده معنا، والأسعار بالريال اليمني."}{" "}
-          مؤسسة زين اصل الحماية للعناية وزينة السيارات - صنعاء، اليمن. لأي استفسار: 780687704
+          {/* Bottom of the page */}
+          <div style={{ marginTop: "auto", paddingTop: 48, breakInside: "avoid" }}>
+            {isInvoice ? (
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 32 }}>
+                <div style={signBox}>توقيع المستلم</div>
+                <div style={signBox}>ختم المؤسسة</div>
+              </div>
+            ) : null}
+            <div
+              style={{
+                marginTop: 20,
+                paddingTop: 10,
+                borderTop: `1px dashed ${C.line}`,
+                textAlign: "center",
+                fontSize: 12,
+                color: C.soft,
+              }}
+            >
+              {isInvoice
+                ? "شكراً لثقتكم بنا."
+                : "هذا عرض سعر وليس فاتورة، ولا يُلزم قبل تأكيده معنا. الأسعار بالريال اليمني."}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -363,17 +427,24 @@ function QrImage({ value, size }: { value: string; size: number }) {
   );
 }
 
+const signBox: React.CSSProperties = {
+  flex: 1,
+  maxWidth: 220,
+  borderTop: "1px solid #111827",
+  textAlign: "center",
+  paddingTop: 4,
+  fontSize: 13,
+};
+
 function th(align: "right" | "center", width?: number): React.CSSProperties {
-  return {
-    padding: "8px 6px",
-    textAlign: align,
-    width,
-    borderBottom: `1px solid ${C.line}`,
-    fontWeight: 700,
-  };
+  return { padding: "10px 6px", textAlign: align, width, fontWeight: 800 };
 }
-function td(align: "right" | "center"): React.CSSProperties {
-  return { padding: "10px 6px", textAlign: align, borderBottom: `1px solid ${C.line}` };
+function td(align: "right" | "center", isInvoice: boolean): React.CSSProperties {
+  return {
+    padding: "10px 6px",
+    textAlign: align,
+    borderBottom: `1px solid ${isInvoice ? C.line : C.creamLine}`,
+  };
 }
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -459,6 +530,7 @@ export async function downloadElementPdf(el: HTMLElement, filename: string) {
   clone.style.margin = "0";
   clone.style.maxWidth = "800px";
   clone.style.width = "800px";
+  clone.style.minHeight = "1128px"; // full A4 page at 800px wide
   holder.appendChild(clone);
   document.body.appendChild(holder);
 
@@ -477,7 +549,10 @@ export async function downloadElementPdf(el: HTMLElement, filename: string) {
           doc.documentElement.style.background = "#ffffff";
           doc.body.style.background = "#ffffff";
         },
-        ignoreElements: withImages ? undefined : (node) => node.tagName === "IMG",
+        ignoreElements: withImages
+          ? undefined
+          : (node) =>
+              node.tagName === "IMG" && !(node.getAttribute("src") ?? "").startsWith("data:"),
       });
 
     let canvas: HTMLCanvasElement;
@@ -490,14 +565,19 @@ export async function downloadElementPdf(el: HTMLElement, filename: string) {
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
-    const margin = 10;
-    const w = pageW - margin * 2;
-    const pxPerMm = canvas.width / w;
-    const sliceH = Math.floor((pageH - margin * 2) * pxPerMm);
+    const pxPerMm = canvas.width / pageW;
+    const sliceH = Math.floor(pageH * pxPerMm);
+
+    // Position of the QR inside the document, in canvas pixels.
+    const qr = clone.querySelector<HTMLImageElement>("[data-qr] img");
+    const base = clone.getBoundingClientRect();
+    const qrBox = qr?.getBoundingClientRect();
+    const ratio = canvas.width / base.width;
 
     let y = 0;
     let page = 0;
-    while (y < canvas.height) {
+    // ignore a leftover of a few pixels so no blank page is added
+    while (canvas.height - y > 4) {
       const h = Math.min(sliceH, canvas.height - y);
       const slice = document.createElement("canvas");
       slice.width = canvas.width;
@@ -508,7 +588,22 @@ export async function downloadElementPdf(el: HTMLElement, filename: string) {
       ctx.fillRect(0, 0, slice.width, slice.height);
       ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
       if (page > 0) pdf.addPage();
-      pdf.addImage(slice.toDataURL("image/png"), "PNG", margin, margin, w, h / pxPerMm);
+      pdf.addImage(slice.toDataURL("image/png"), "PNG", 0, 0, pageW, h / pxPerMm);
+
+      // Draw the QR directly into the PDF so it can never be lost by the capture.
+      if (qr && qrBox && qr.src.startsWith("data:")) {
+        const top = (qrBox.top - base.top) * ratio;
+        if (top >= y && top < y + h) {
+          pdf.addImage(
+            qr.src,
+            "PNG",
+            ((qrBox.left - base.left) * ratio) / pxPerMm,
+            (top - y) / pxPerMm,
+            (qrBox.width * ratio) / pxPerMm,
+            (qrBox.height * ratio) / pxPerMm,
+          );
+        }
+      }
       y += h;
       page++;
     }
@@ -534,11 +629,43 @@ export function docWhatsappMessage(d: DocData) {
   ].join("\n");
 }
 
+const PRINT_ID = "billing-print-root";
+
+/** Prints only the document, on A4, from any page or from the admin viewer. */
+function printElement(el: HTMLElement) {
+  document.getElementById(PRINT_ID)?.remove();
+  const root = document.createElement("div");
+  root.id = PRINT_ID;
+  root.setAttribute("dir", "rtl");
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #${PRINT_ID} { display: none; }
+    @media print {
+      @page { size: A4; margin: 8mm; }
+      html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important;
+        height: auto !important; min-height: 0 !important; overflow: visible !important; }
+      body > *:not(#${PRINT_ID}) { display: none !important; }
+      #${PRINT_ID} { display: block !important; }
+      #${PRINT_ID} * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  `;
+
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.style.margin = "0";
+  clone.style.maxWidth = "none";
+  clone.style.width = "100%";
+  clone.style.minHeight = "270mm";
+
+  root.append(style, clone);
+  document.body.appendChild(root);
+  window.print();
+}
+
 /** Buttons under a document: PDF, WhatsApp to customer, copy link, print. */
 export function DocActions({
   data,
   docRef,
-  showPrint,
   hideWhatsapp,
   onShared,
 }: {
@@ -551,6 +678,9 @@ export function DocActions({
 }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // drop the print copy when the document is closed
+  useEffect(() => () => document.getElementById(PRINT_ID)?.remove(), []);
 
   const pdf = async () => {
     if (!docRef.current) return;
@@ -597,12 +727,13 @@ export function DocActions({
         <Link2 className="w-4 h-4" />
         {copied ? "تم النسخ ✓" : "نسخ الرابط"}
       </button>
-      {showPrint ? (
-        <button onClick={() => window.print()} className="btn-outline">
-          <Printer className="w-4 h-4" />
-          طباعة
-        </button>
-      ) : null}
+      <button
+        onClick={() => docRef.current && printElement(docRef.current)}
+        className="btn-outline"
+      >
+        <Printer className="w-4 h-4" />
+        طباعة A4
+      </button>
     </div>
   );
 }
