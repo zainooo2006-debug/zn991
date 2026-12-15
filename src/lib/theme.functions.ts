@@ -41,7 +41,7 @@ export const saveTheme = createServerFn({ method: "POST" })
       console.error("[saveTheme]", selErr);
       throw new Error("تعذّر حفظ المظهر");
     }
-    const themeJson = data.active_theme_json as Json;
+    const themeJson = (data.active_theme_json ?? {}) as NonNullable<Json>;
     if (existing) {
       const { error } = await supabaseAdmin
         .from("site_settings")
@@ -78,7 +78,7 @@ export const restoreDefaultTheme = createServerFn({ method: "POST" })
       console.error("[restoreDefaultTheme]", selErr);
       throw new Error("تعذّر استعادة المظهر");
     }
-    const defaultTheme = (existing.default_theme_json ?? {}) as Json;
+    const defaultTheme = (existing.default_theme_json ?? {}) as NonNullable<Json>;
     const { error } = await supabaseAdmin
       .from("site_settings")
       .update({ active_theme_json: defaultTheme })
